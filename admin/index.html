@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAI DONER — Админ-панель</title>
+<style>
+:root{--yellow:#ffc928;--green:#238b45;--dark:#17251b;--bg:#f5f7f3;--white:#fff;--muted:#778078;--red:#dc4545}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--dark)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:700}
+.primary{background:var(--green);color:white}
+.yellow{background:var(--yellow);color:#242424}
+.danger{background:#ffe5e5;color:#b52b2b}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-box{background:white;padding:28px;border-radius:20px;width:min(100%,390px);box-shadow:0 10px 40px #0001}
+.logo{font-size:27px;font-weight:900;margin-bottom:8px}
+.logo span{color:var(--green)}
+input,textarea,select{width:100%;padding:12px;border:1px solid #dce2dc;border-radius:10px;background:white;margin:6px 0 14px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--green)}
+label{font-size:13px;font-weight:700}
+.login button{width:100%;margin-top:5px}
+.error{color:var(--red);font-size:13px;margin-top:10px}
+.layout{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:230px;background:#173b25;color:white;padding:22px 14px;z-index:5}
+.brand{font-size:23px;font-weight:900;padding:8px 10px 25px}
+.brand span{color:var(--yellow)}
+.nav button{display:block;width:100%;text-align:left;background:transparent;color:#dce9df;margin:4px 0;padding:13px}
+.nav button.active,.nav button:hover{background:#ffffff1c;color:var(--yellow)}
+.logout{position:absolute;bottom:20px;left:14px;width:calc(100% - 28px);background:#ffffff18;color:white}
+.main{margin-left:230px;padding:25px;max-width:1500px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:25px}
+h1{font-size:26px;margin:0}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
+.card,.panel{background:white;border-radius:16px;padding:18px;box-shadow:0 3px 15px #142b1710}
+.card small{color:var(--muted)}
+.card strong{display:block;font-size:27px;margin-top:10px}
+.panel{margin:15px 0}
+.panel h2{font-size:18px;margin:0 0 15px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.toolbar input,.toolbar select{max-width:240px;margin:0}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf0ed;font-size:14px}
+th{color:var(--muted);font-size:12px}
+.table-wrap{overflow:auto}
+.status{display:inline-block;padding:6px 9px;border-radius:20px;background:#edf5ee;font-size:12px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button{padding:8px 10px;font-size:12px}
+.grid-form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.full{grid-column:1/-1}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+.mobile-menu{display:none}
+.toast{position:fixed;bottom:20px;right:20px;background:#173b25;color:white;padding:14px 18px;border-radius:12px;z-index:20;box-shadow:0 5px 20px #0002}
+@media(max-width:850px){
+.sidebar{width:100%;height:auto;position:relative;padding:12px}
+.brand{padding:5px 8px 12px}
+.nav{display:flex;overflow:auto;gap:5px}
+.nav button{white-space:nowrap;width:auto;margin:0;padding:10px}
+.logout{position:static;width:100%;margin-top:8px}
+.main{margin:0;padding:15px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.top{align-items:flex-start}
+}
+@media(max-width:500px){
+.cards{gap:9px}
+.card{padding:13px}
+.card strong{font-size:22px}
+.grid-form{grid-template-columns:1fr}
+.full{grid-column:auto}
+h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<section class="login" id="loginScreen">
+ <div class="login-box">
+  <div class="logo">BAI <span>DONER</span></div>
+  <p class="muted">Панель управления кафе</p>
+  <form id="loginForm">
+   <label>Логин</label>
+   <input id="username" autocomplete="username" required>
+   <label>Пароль</label>
+   <input id="password" type="password" autocomplete="current-password" required>
+   <button class="primary" type="submit">Войти в админку</button>
+   <div class="error" id="loginError"></div>
+  </form>
+ </div>
+</section>
+
+<div class="layout hidden" id="app">
+ <aside class="sidebar">
+  <div class="brand">BAI <span>DONER</span></div>
+  <nav class="nav">
+   <button class="active" data-page="home">📊 Главная</button>
+   <button data-page="orders">🧾 Заказы</button>
+   <button data-page="products">🍔 Товары</button>
+   <button data-page="categories">📂 Категории</button>
+   <button data-page="settings">⚙️ Настройки</button>
+  </nav>
+  <button class="logout" id="logoutBtn">Выйти из аккаунта</button>
+ </aside>
+ <main class="main">
+  <div class="top">
+   <div><h1 id="pageTitle">Главная</h1><div class="muted" id="today"></div></div>
+   <button class="yellow" onclick="refreshPage()">↻ Обновить</button>
+  </div>
+
+  <section id="page-home">
+   <div class="cards">
+    <div class="card"><small>Всего заказов</small><strong id="statOrders">—</strong></div>
+    <div class="card"><small>Новые заказы</small><strong id="statNew">—</strong></div>
+    <div class="card"><small>Продажи</small><strong id="statSales">—</strong></div>
+    <div class="card"><small>Товары</small><strong id="statProducts">—</strong></div>
+   </div>
+   <div class="panel"><h2>Последние заказы</h2><div id="recentOrders" class="empty">Загрузка...</div></div>
+  </section>
+
+  <section id="page-orders" class="hidden">
+   <div class="toolbar">
+    <select id="orderFilter">
+     <option value="active">Активные заказы</option>
+     <option value="history">История</option>
+     <option value="all">Все заказы</option>
+    </select>
+    <button class="primary" onclick="loadOrders()">Показать</button>
+   </div>
+   <div class="panel"><div class="table-wrap" id="ordersTable">Загрузка...</div></div>
+  </section>
+
+  <section id="page-products" class="hidden">
+   <div class="toolbar"><button class="primary" onclick="newProduct()">＋ Добавить товар</button></div>
+   <div class="panel"><div class="table-wrap" id="productsTable">Загрузка...</div></div>
+   <div class="panel hidden" id="productFormPanel">
+    <h2 id="productFormTitle">Новый товар</h2>
+    <form id="productForm">
+     <input type="hidden" id="productId">
+     <div class="grid-form">
+      <div><label>Название</label><input id="productName" required></div>
+      <div><label>Цена (₸)</label><input id="productPrice" type="number" min="0" required></div>
+      <div><label>Категория</label><select id="productCategory" required></select></div>
+      <div><label>Фото товара</label><input id="productImage" type="file" accept="image/*"></div>
+      <div class="full"><label>Описание</label><textarea id="productDescription" rows="3"></textarea></div>
+      <div class="full"><label><input id="productAvailable" type="checkbox" checked style="width:auto;margin:0 6px 0 0"> Товар доступен для заказа</label></div>
+     </div>
+     <div class="toolbar"><button class="primary" type="submit">Сохранить товар</button><button type="button" onclick="closeProductForm()">Отмена</button></div>
+    </form>
+   </div>
+  </section>
+
+  <section id="page-categories" class="hidden">
+   <div class="panel">
+    <h2>Добавить категорию</h2>
+    <form id="categoryForm" class="grid-form">
+     <input type="hidden" id="categoryId">
+     <div><label>Название</label><input id="categoryName" required></div>
+     <div><label>Эмодзи</label><input id="categoryEmoji" placeholder="🍔"></div>
+     <div class="full"><label><input id="categoryActive" type="checkbox" checked style="width:auto;margin:0 6px 0 0"> Активная категория</label></div>
+     <div class="full"><button class="primary">Сохранить категорию</button></div>
+    </form>
+   </div>
+   <div class="panel"><div class="table-wrap" id="categoriesTable">Загрузка...</div></div>
+  </section>
+
+  <section id="page-settings" class="hidden">
+   <div class="panel">
+    <h2>Информация о кафе</h2>
+    <form id="settingsForm">
+     <label>Название</label><input id="settingName">
+     <label>Телефон</label><input id="settingPhone">
+     <label>Адрес</label><input id="settingAddress">
+     <label>Время работы</label><input id="settingHours">
+     <label>Стоимость доставки (₸)</label><input id="settingFee" type="number" min="0">
+     <p><label><input id="settingDelivery" type="checkbox" style="width:auto;margin:0 6px 0 0"> Доставка включена</label></p>
+     <p><label><input id="settingPickup" type="checkbox" style="width:auto;margin:0 6px 0 0"> Самовывоз включён</label></p>
+     <button class="primary">Сохранить настройки</button>
+    </form>
+   </div>
+  </section>
+ </main>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const API='/api/admin';
+let categories=[];
+let products=[];
+let orders=[];
+
+async function api(action,data={}){
+ const response=await fetch(API,{
+  method:'POST',
+  headers:{'Content-Type':'application/json','X-Requested-With':'bai-admin'},
+  credentials:'same-origin',
+  body:JSON.stringify({action,...data})
+ });
+ let result={};
+ try{result=await response.json()}catch(e){}
+ if(!response.ok || result.ok===false) throw new Error(result.error||result.message||'Ошибка запроса');
+ return result;
+}
+function toast(message){
+ const el=document.getElementById('toast');
+ el.textContent=message;el.classList.remove('hidden');
+ setTimeout(()=>el.classList.add('hidden'),3000);
+}
+function esc(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function money(value){return (Number(value)||0).toLocaleString('ru-RU')+' ₸'}
+function showApp(){
+ document.getElementById('loginScreen').classList.add('hidden');
+ document.getElementById('app').classList.remove('hidden');
+ document.getElementById('today').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+ openPage('home');
+}
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const error=document.getElementById('loginError');error.textContent='Входим...';
+ try{
+  await api('login',{username:document.getElementById('username').value,password:document.getElementById('password').value});
+  showApp();
+ }catch(err){error.textContent=err.message}
+});
+document.getElementById('logoutBtn').onclick=async()=>{
+ try{await api('logout')}catch(e){}
+ location.reload();
+};
+async function checkSession(){
+ try{await api('me');showApp()}catch(e){}
+}
+document.querySelectorAll('.nav button').forEach(btn=>btn.onclick=()=>openPage(btn.dataset.page));
+function openPage(page){
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ ['home','orders','products','categories','settings'].forEach(p=>document.getElementById('page-'+p).classList.toggle('hidden',p!==page));
+ document.getElementById('pageTitle').textContent=({home:'Главная',orders:'Заказы',products:'Товары',categories:'Категории',settings:'Настройки'})[page];
+ if(page==='home')loadStats();
+ if(page==='orders')loadOrders();
+ if(page==='products')loadProducts();
+ if(page==='categories')loadCategories();
+ if(page==='settings')loadSettings();
+}
+async function refreshPage(){
+ const active=document.querySelector('.nav button.active')?.dataset.page||'home';
+ openPage(active);toast('Обновляем данные');
+}
+async function loadStats(){
+ try{
+  const r=await api('stats');
+  const s=r.stats||r;
+  document.getElementById('statOrders').textContent=s.total_orders??s.orders_count??s.orders??'—';
+  document.getElementById('statNew').textContent=s.new_orders??s.new_count??'—';
+  document.getElementById('statSales').textContent=money(s.total_sales??s.sales??0);
+  document.getElementById('statProducts').textContent=s.total_products??s.products_count??'—';
+  await loadOrders(true);
+  document.getElementById('recentOrders').innerHTML=orders.length?renderOrders(orders.slice(0,5),false):'Пока нет заказов';
+ }catch(e){document.getElementById('recentOrders').textContent=e.message}
+}
+async function loadOrders(recent=false){
+ try{
+  const filter=recent?'all':document.getElementById('orderFilter').value;
+  const r=await api('orders_list',{filter,offset:0});
+  orders=r.orders||r.data||[];
+  if(!recent)document.getElementById('ordersTable').innerHTML=renderOrders(orders,true);
+ }catch(e){document.getElementById('ordersTable').textContent=e.message}
+}
+function renderOrders(items,showActions){
+ if(!items.length)return '<div class="empty">Заказов пока нет</div>';
+ return '<table><thead><tr><th>Заказ</th><th>Клиент</th><th>Сумма</th><th>Статус</th><th>Дата</th>'+(showActions?'<th>Действия</th>':'')+'</tr></thead><tbody>'+
+ items.map(o=>`<tr>
+ <td>#${esc(o.id)}</td><td>${esc(o.customer_name||o.name||'—')}<br><small>${esc(o.phone||'')}</small></td>
+ <td>${money(o.total??o.total_price)}</td><td><span class="status">${esc(o.status||'—')}</span></td>
+ <td>${esc(o.created_at?new Date(o.created_at).toLocaleString('ru-RU'):'—')}</td>
+ ${showActions?`<td><div class="actions"><select onchange="changeOrderStatus('${esc(o.id)}',this.value)">
+ <option value="">Статус</option>
+ ${['new','accepted','preparing','delivering','done','rejected'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${({new:'Новый',accepted:'Принят',preparing:'Готовится',delivering:'Доставка',done:'Завершён',rejected:'Отклонён'})[s]}</option>`).join('')}
+ </select></div></td>`:''}
+ </tr>`).join('')+'</tbody></table>';
+}
+async function changeOrderStatus(id,status){
+ if(!status)return;
+ try{await api('order_status',{id,status});toast('Статус заказа изменён');loadOrders();}catch(e){toast(e.message)}
+}
+async function loadCategories(){
+ try{
+  const r=await api('cat_list');categories=r.categories||r.data||[];
+  document.getElementById('categoriesTable').innerHTML=categories.length?
+  '<table><thead><tr><th>Категория</th><th>Статус</th><th>Действия</th></tr></thead><tbody>'+
+  categories.map(c=>`<tr><td>${esc(c.emoji||'📁')} ${esc(c.name)}</td><td>${c.active?'Активна':'Выключена'}</td><td><div class="actions"><button onclick="editCategory('${esc(c.id)}')">Изменить</button><button class="danger" onclick="deleteCategory('${esc(c.id)}')">Удалить</button></div></td></tr>`).join('')+'</tbody></table>':'<div class="empty">Категорий пока нет</div>';
+  const select=document.getElementById('productCategory');
+  select.innerHTML=categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+ }catch(e){document.getElementById('categoriesTable').textContent=e.message}
+}
+document.getElementById('categoryForm').onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  await api('cat_save',{id:document.getElementById('categoryId').value||undefined,name:document.getElementById('categoryName').value,emoji:document.getElementById('categoryEmoji').value,active:document.getElementById('categoryActive').checked});
+  e.target.reset();document.getElementById('categoryId').value='';document.getElementById('categoryActive').checked=true;
+  await loadCategories();toast('Категория сохранена');
+ }catch(err){toast(err.message)}
+};
+function editCategory(id){
+ const c=categories.find(x=>String(x.id)===String(id));if(!c)return;
+ document.getElementById('categoryId').value=c.id;
+ document.getElementById('categoryName').value=c.name||'';
+ document.getElementById('categoryEmoji').value=c.emoji||'';
+ document.getElementById('categoryActive').checked=!!c.active;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+async function deleteCategory(id){
+ if(!confirm('Удалить категорию?'))return;
+ try{await api('cat_delete',{id});await loadCategories();toast('Категория удалена')}catch(e){toast(e.message)}
+}
+async function loadProducts(){
+ try{
+  await loadCategories();
+  const r=await api('prod_list');products=r.products||r.data||[];
+  document.getElementById('productsTable').innerHTML=products.length?
+  '<table><thead><tr><th>Товар</th><th>Цена</th><th>Доступность</th><th>Действия</th></tr></thead><tbody>'+
+  products.map(p=>`<tr><td>${p.image_url?`<img src="${esc(p.image_url)}" style="width:42px;height:42px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:7px">`:''}${esc(p.name)}</td><td>${money(p.price)}</td><td>${p.available?'Доступен':'Скрыт'}</td><td><div class="actions"><button onclick="editProduct('${esc(p.id)}')">Изменить</button><button onclick="toggleProduct('${esc(p.id)}',${!p.available})">${p.available?'Скрыть':'Показать'}</button><button class="danger" onclick="deleteProduct('${esc(p.id)}')">Удалить</button></div></td></tr>`).join('')+'</tbody></table>':'<div class="empty">Товаров пока нет</div>';
+ }catch(e){document.getElementById('productsTable').textContent=e.message}
+}
+function newProduct(){
+ document.getElementById('productForm').reset();
+ document.getElementById('productId').value='';
+ document.getElementById('productAvailable').checked=true;
+ document.getElementById('productFormTitle').textContent='Новый товар';
+ document.getElementById('productFormPanel').classList.remove('hidden');
+}
+function closeProductForm(){document.getElementById('productFormPanel').classList.add('hidden')}
+function editProduct(id){
+ const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ document.getElementById('productId').value=p.id;
+ document.getElementById('productName').value=p.name||'';
+ document.getElementById('productPrice').value=p.price||0;
+ document.getElementById('productCategory').value=p.category_id||'';
+ document.getElementById('productDescription').value=p.description||'';
+ document.getElementById('productAvailable').checked=!!p.available;
+ document.getElementById('productImage').value='';
+ document.getElementById('productFormTitle').textContent='Изменить товар';
+ document.getElementById('productFormPanel').classList.remove('hidden');
+ window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+document.getElementById('productForm').onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  let image_url=products.find(p=>String(p.id)===document.getElementById('productId').value)?.image_url||'';
+  const file=document.getElementById('productImage').files[0];
+  if(file){
+   if(file.size>5*1024*1024)throw new Error('Фото должно быть меньше 5 МБ');
+   const dataUrl=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);
+   });
+   const uploaded=await api('upload',{dataUrl});
+   image_url=uploaded.url||uploaded.image_url||uploaded.publicUrl||'';
+   if(!image_url)throw new Error('Не удалось получить ссылку на фото');
+  }
+  await api('prod_save',{
+   id:document.getElementById('productId').value||undefined,
+   name:document.getElementById('productName').value,
+   price:Number(document.getElementById('productPrice').value),
+   category_id:document.getElementById('productCategory').value,
+   description:document.getElementById('productDescription').value,
+   available:document.getElementById('productAvailable').checked,
+   image_url
+  });
+  closeProductForm();await loadProducts();toast('Товар сохранён');
+ }catch(err){toast(err.message)}
+};
+async function toggleProduct(id,available){
+ try{await api('prod_toggle',{id,available});await loadProducts();toast('Готово')}catch(e){toast(e.message)}
+}
+async function deleteProduct(id){
+ if(!confirm('Удалить товар?'))return;
+ try{await api('prod_delete',{id});await loadProducts();toast('Товар удалён')}catch(e){toast(e.message)}
+}
+async function loadSettings(){
+ try{
+  const r=await api('settings_get');const s=r.settings||r;
+  document.getElementById('settingName').value=s.name||'';
+  document.getElementById('settingPhone').value=s.phone||'';
+  document.getElementById('settingAddress').value=s.address||'';
+  document.getElementById('settingHours').value=s.work_hours||'';
+  document.getElementById('settingFee').value=s.delivery_fee??0;
+  document.getElementById('settingDelivery').checked=!!s.delivery_enabled;
+  document.getElementById('settingPickup').checked=!!s.pickup_enabled;
+ }catch(e){toast(e.message)}
+}
+document.getElementById('settingsForm').onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  await api('settings_save',{
+   name:document.getElementById('settingName').value,
+   phone:document.getElementById('settingPhone').value,
+   address:document.getElementById('settingAddress').value,
+   work_hours:document.getElementById('settingHours').value,
+   delivery_fee:Number(document.getElementById('settingFee').value),
+   delivery_enabled:document.getElementById('settingDelivery').checked,
+   pickup_enabled:document.getElementById('settingPickup').checked
+  });
+  toast('Настройки сохранены');
+ }catch(err){toast(err.message)}
+};
+checkSession();
+</script>
+</body>
+</html>
