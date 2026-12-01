@@ -1,0 +1,7 @@
+{
+  "name": "bai-doner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Сайт заказа BAI DONER с админ-панелью (Vercel + Supabase + Telegram)",
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd23f">
+<title>Bai Doner — halal kafesi · заказ онлайн</title>
+<meta name="description" content="Bai Doner halal kafesi: донер, бургеры, пицца, роллы, сеты и комбо. Закажите онлайн с доставкой или самовывозом.">
+<link rel="icon" href="/assets/favicon.png">
+<style>
+  :root {
+    --yellow:#ffd23f; --yellow-soft:#fff3c4; --green:#123a2d; --green-2:#1d5a45;
+    --bg:#fffaf0; --card:#fff; --text:#1c2a24; --muted:#6c7a73; --line:#efe6cf;
+    --danger:#c0392b; --ok:#2e8b57; --radius:18px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  button{font-family:inherit}
+  svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* ---------- Шапка ---------- */
+  .hero{background:linear-gradient(160deg,var(--yellow) 0%,#ffe27a 100%);padding:calc(18px + env(safe-area-inset-top)) 16px 22px;text-align:center;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.28);right:-90px;top:-100px}
+  .logo{width:104px;height:104px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(18,58,45,.25);border:3px solid #fff;animation:pop .7s var(--ease) both;position:relative;z-index:1}
+  .hero h1{margin:10px 0 2px;font-size:26px;letter-spacing:.5px;color:var(--green);position:relative;z-index:1}
+  .hero p{margin:0;color:var(--green);opacity:.8;font-size:14px;position:relative;z-index:1}
+  .info{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;position:relative;z-index:1}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.75);color:var(--green);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;text-decoration:none;backdrop-filter:blur(6px)}
+  @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* ---------- Категории ---------- */
+  .chips{position:sticky;top:0;z-index:20;background:rgba(255,250,240,.92);backdrop-filter:blur(10px);padding:10px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s var(--ease)}
+  .chip.on{background:var(--green);color:#fff;border-color:var(--green);transform:translateY(-1px)}
+
+  main{max-width:760px;margin:0 auto;padding:0 14px}
+  .cat{scroll-margin-top:64px}
+  .cat h2{margin:26px 4px 12px;font-size:21px;color:var(--green)}
+
+  /* ---------- Карточки ---------- */
+  .item{background:var(--card);border-radius:var(--radius);padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 10px rgba(18,58,45,.07);transition:transform .25s var(--ease),box-shadow .25s var(--ease);animation:rise .5s var(--ease) both}
+  .item:active{transform:scale(.99)}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .ph{width:76px;height:76px;border-radius:14px;background:var(--yellow-soft);display:grid;place-items:center;font-size:34px;flex:none;overflow:hidden}
+  .ph img{width:100%;height:100%;object-fit:cover}
+  .info-col{flex:1;min-width:0}
+  .info-col b{display:block;font-size:15px;line-height:1.25}
+  .info-col small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.3}
+  .price{margin-top:6px;font-weight:800;color:var(--green-2)}
+  .item.off{opacity:.55}
+  .badge{display:inline-block;margin-top:6px;background:#eee;color:#666;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:700}
+  .qty{display:flex;align-items:center;gap:8px}
+  .qty button{width:36px;height:36px;border:none;border-radius:50%;background:var(--yellow);color:var(--green);font-size:22px;font-weight:700;cursor:pointer;display:grid;place-items:center;transition:transform .15s var(--ease)}
+  .qty button:active{transform:scale(.88)}
+  .qty button.minus{background:#f1ead6}
+  .qty span{min-width:20px;text-align:center;font-weight:800}
+  .add{border:none;background:var(--yellow);color:var(--green);font-weight:800;border-radius:999px;padding:10px 16px;cursor:pointer;transition:transform .15s var(--ease)}
+  .add:active{transform:scale(.94)}
+
+  .state{text-align:center;padding:40px 16px;color:var(--muted)}
+  .state button{margin-top:12px}
+  .skeleton{height:100px;border-radius:var(--radius);background:linear-gradient(90deg,#f3ecd8 25%,#fbf6e8 50%,#f3ecd8 75%);background-size:200% 100%;animation:sh 1.3s infinite;margin-bottom:10px}
+  @keyframes sh{to{background-position:-200% 0}}
+
+  /* ---------- Корзина-плашка ---------- */
+  #bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;background:var(--green);color:#fff;border-radius:20px;padding:12px 14px 12px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgba(18,58,45,.35);transform:translateY(140%);transition:transform .45s var(--ease);max-width:736px;margin:0 auto}
+  #bar.show{transform:none}
+  #bar .sum small{display:block;opacity:.75;font-size:12px}
+  #bar .sum b{font-size:18px}
+  #bar button{background:var(--yellow);color:var(--green);border:none;border-radius:14px;padding:12px 20px;font-weight:800;font-size:15px;cursor:pointer;display:flex;gap:8px;align-items:center}
+
+  /* ---------- Нижний лист оформления ---------- */
+  #overlay{position:fixed;inset:0;background:rgba(10,25,19,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .3s}
+  #overlay.show{opacity:1;pointer-events:auto}
+  #sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bg);border-radius:26px 26px 0 0;max-height:92vh;overflow-y:auto;transform:translateY(105%);transition:transform .45s var(--ease);padding:8px 16px calc(22px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+  #sheet.show{transform:none}
+  .grab{width:44px;height:5px;border-radius:3px;background:#d9cfae;margin:6px auto 12px}
+  #sheet h3{margin:6px 0 12px;font-size:20px;color:var(--green);display:flex;justify-content:space-between;align-items:center}
+  .x{border:none;background:#f1ead6;width:34px;height:34px;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--green)}
+  .lines{background:#fff;border-radius:16px;padding:6px 12px;margin-bottom:14px}
+  .line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .line:last-child{border:none}
+  .line .n{flex:1;font-size:14px;line-height:1.3}
+  .line .p{font-weight:700;font-size:14px;white-space:nowrap}
+  .totals{display:flex;justify-content:space-between;padding:6px 4px 14px;font-size:15px}
+  .totals.big{font-size:19px;font-weight:800;color:var(--green)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:#f1ead6;border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
+  .seg button{border:none;background:transparent;padding:12px 8px;border-radius:11px;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center;transition:all .25s var(--ease)}
+  .seg button.on{background:#fff;color:var(--green);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .seg button:disabled{opacity:.4;cursor:not-allowed}
+  label.f{display:block;margin:12px 2px 5px;font-size:13px;font-weight:700;color:var(--green)}
+  input.in,textarea.in{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:13px;font-size:16px;font-family:inherit;background:#fff;color:var(--text);transition:border-color .2s}
+  input.in:focus,textarea.in:focus{outline:none;border-color:var(--green-2)}
+  .note{background:var(--yellow-soft);border-radius:13px;padding:12px 14px;font-size:14px;line-height:1.4;color:var(--green);margin-top:12px}
+  .err{background:#fdecea;color:var(--danger);border-radius:12px;padding:11px 13px;font-size:14px;margin-top:12px;display:none}
+  .err.show{display:block}
+  .go{width:100%;margin-top:16px;background:var(--green);color:#fff;border:none;border-radius:16px;padding:16px;font-size:17px;font-weight:800;cursor:pointer;transition:transform .15s var(--ease),opacity .2s}
+  .go:active{transform:scale(.98)}
+  .go:disabled{opacity:.6}
+  .ghost{width:100%;margin-top:8px;background:transparent;border:none;color:var(--muted);padding:12px;font-weight:700;cursor:pointer}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+  .ok{text-align:center;padding:26px 8px}
+  .ok .tick{width:84px;height:84px;border-radius:50%;background:var(--ok);margin:0 auto 14px;display:grid;place-items:center;animation:pop .6s var(--ease) both}
+  .ok .tick svg{width:44px;height:44px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .6s .25s var(--ease) forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .ok h3{justify-content:center;font-size:23px}
+  .ok p{color:var(--muted);line-height:1.5;margin:6px 0}
+
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 16px}
+  footer a{color:var(--green);font-weight:700}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <img class="logo" src="/assets/logo.jpg" alt="Bai Doner" width="104" height="104">
+  <h1 id="shopName">BAI DONER</h1>
+  <p>halal kafesi · доставка и самовывоз</p>
+  <div class="info" id="topInfo"></div>
+</header>
+
+<nav class="chips" id="chips" aria-label="Категории"></nav>
+<main id="menu"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></main>
+
+<footer id="foot"></footer>
+
+<div id="bar" role="region" aria-label="Корзина">
+  <div class="sum"><small id="barCount">0 шт.</small><b id="barTotal">0 ₸</b></div>
+  <button id="openCart" type="button">
+    <svg class="i" viewBox="0 0 24 24"><path d="M3 4h2l2.2 11h10.6L20 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>
+    Корзина
+  </button>
+</div>
+
+<div id="overlay"></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-label="Оформление заказа"></section>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const fmt = (n) => Number(n).toLocaleString('ru-RU') + ' ₸';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ICON = {
+    phone: '<svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+    pin: '<svg class="i" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    clock: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    bike: '<svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8H8M13 12h4"/></svg>',
+    shop: '<svg class="i" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9M10 20v-5h4v5"/></svg>',
+    x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  };
+
+  let data = { categories: [], products: [], settings: {} };
+  let cart = {};           // { productId: qty }
+  let mode = 'delivery';
+  let busy = false;
+
+  try { cart = JSON.parse(localStorage.getItem('bd_cart') || '{}') || {}; } catch (e) { cart = {}; }
+  const saveCart = () => { try { localStorage.setItem('bd_cart', JSON.stringify(cart)); } catch (e) {} };
+  const prod = (id) => data.products.find((p) => p.id === Number(id));
+
+  // ---------- Загрузка меню ----------
+  async function load() {
+    try {
+      const r = await fetch('/api/menu', { cache: 'no-store' });
+      if (!r.ok) throw new Error();
+      data = await r.json();
+      // Убираем из корзины то, чего больше нет или что отключено.
+      Object.keys(cart).forEach((id) => { const p = prod(id); if (!p || !p.available) delete cart[id]; });
+      saveCart();
+      renderTop(); renderMenu(); updateBar();
+    } catch (e) {
+      $('#menu').innerHTML = '<div class="state">Не удалось загрузить меню.<br><button class="add" id="retry">Повторить</button></div>';
+      $('#retry').onclick = load;
+    }
+  }
+
+  function renderTop() {
+    const s = data.settings || {};
+    if (s.name) $('#shopName').textContent = s.name.toUpperCase();
+    const bits = [];
+    if (s.work_hours) bits.push(`<span class="pill">${ICON.clock}${esc(s.work_hours)}</span>`);
+    if (s.phone) bits.push(`<a class="pill" href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${ICON.phone}${esc(s.phone)}</a>`);
+    if (s.address) bits.push(`<span class="pill">${ICON.pin}${esc(s.address)}</span>`);
+    $('#topInfo').innerHTML = bits.join('');
+    $('#foot').innerHTML = `${esc(s.name || 'Bai Doner')} · halal kafesi${s.phone ? ` · <a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a>` : ''}`;
+  }
+
+  function renderMenu() {
+    const byCat = {};
+    data.products.forEach((p) => (byCat[p.category_id] = byCat[p.category_id] || []).push(p));
+    const cats = data.categories.filter((c) => (byCat[c.id] || []).length);
+    if (!cats.length) { $('#menu').innerHTML = '<div class="state">Меню скоро появится.</div>'; $('#chips').innerHTML = ''; return; }
+
+    $('#chips').innerHTML = cats.map((c) => `<button class="chip" data-c="${c.id}" type="button">${esc(c.emoji)} ${esc(c.name)}</button>`).join('');
+    $('#menu').innerHTML = cats.map((c) => `
+      <section class="cat" id="cat${c.id}" data-c="${c.id}">
+        <h2>${esc(c.emoji)} ${esc(c.name)}</h2>
+        ${byCat[c.id].map((p, i) => itemHtml(p, c, i)).join('')}
+      </section>`).join('');
+
+    $('#chips').onclick = (e) => {
+      const b = e.target.closest('.chip'); if (!b) return;
+      document.getElementById('cat' + b.dataset.c).scrollIntoView({ behavior: 'smooth' });
+    };
+    observe();
+  }
+
+  function itemHtml(p, c, i) {
+    const q = cart[p.id] || 0;
+    const photo = p.image_url ? `<img src="${esc(p.image_url)}" alt="" loading="lazy">` : esc(c.emoji);
+    const control = !p.available
+      ? '<span class="badge">Нет в наличии</span>'
+      : controlHtml(p.id, q);
+    return `<div class="item ${p.available ? '' : 'off'}" style="animation-delay:${Math.min(i, 8) * 40}ms" data-p="${p.id}">
+      <div class="ph">${photo}</div>
+      <div class="info-col"><b>${esc(p.name)}</b>${p.description ? `<small>${esc(p.description)}</small>` : ''}<div class="price">${fmt(p.price)}</div></div>
+      <div class="ctl">${control}</div>
+    </div>`;
+  }
+  function controlHtml(id, q) {
+    return q > 0
+      ? `<div class="qty"><button class="minus" data-d="-1" data-id="${id}" type="button" aria-label="Меньше">−</button><span>${q}</span><button data-d="1" data-id="${id}" type="button" aria-label="Больше">+</button></div>`
+      : `<button class="add" data-d="1" data-id="${id}" type="button">Добавить</button>`;
+  }
+
+  // Подсветка текущей категории при прокрутке
+  let io;
+  function observe() {
+    if (io) io.disconnect();
+    io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          document.querySelectorAll('.chip').forEach((ch) => ch.classList.toggle('on', ch.dataset.c === en.target.dataset.c));
+          const on = document.querySelector('.chip.on');
+          if (on) on.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+        }
+      });
+    }, { rootMargin: '-30% 0px -65% 0px' });
+    document.querySelectorAll('.cat').forEach((s) => io.observe(s));
+  }
+
+  // ---------- Корзина ----------
+  function change(id, d) {
+    const p = prod(id); if (!p || !p.available) return;
+    const q = Math.max(0, Math.min(50, (cart[id] || 0) + d));
+    if (q) cart[id] = q; else delete cart[id];
+    saveCart();
+    const row = document.querySelector(`.item[data-p="${id}"] .ctl`);
+    if (row) row.innerHTML = controlHtml(id, q);
+    updateBar();
+    if ($('#sheet').classList.contains('show') && $('#sheet').dataset.view === 'form') renderForm(true);
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-d]'); if (!b) return;
+    change(b.dataset.id, Number(b.dataset.d));
+  });
+
+  function totals() {
+    let count = 0, sum = 0;
+    Object.entries(cart).forEach(([id, q]) => { const p = prod(id); if (p) { count += q; sum += p.price * q; } });
+    return { count, sum };
+  }
+  function updateBar() {
+    const t = totals();
+    $('#barCount').textContent = t.count + ' шт.';
+    $('#barTotal').textContent = fmt(t.sum);
+    $('#bar').classList.toggle('show', t.count > 0);
+  }
+
+  // ---------- Оформление ----------
+  function openSheet() { $('#overlay').classList.add('show'); $('#sheet').classList.add('show'); document.body.style.overflow = 'hidden'; }
+  function closeSheet() { $('#overlay').classList.remove('show'); $('#sheet').classList.remove('show'); document.body.style.overflow = ''; }
+  $('#overlay').onclick = closeSheet;
+  $('#openCart').onclick = () => { renderForm(false); openSheet(); };
+
+  function renderForm(keepValues) {
+    const s = data.settings || {};
+    const sheet = $('#sheet');
+    const old = keepValues ? {
+      name: $('#fName') && $('#fName').value, phone: $('#fPhone') && $('#fPhone').value,
+      address: $('#fAddr') && $('#fAddr').value, comment: $('#fComment') && $('#fComment').value,
+    } : { name: sessionGet('bd_name'), phone: sessionGet('bd_phone'), address: sessionGet('bd_addr'), comment: '' };
+
+    const canDel = s.delivery_enabled !== false, canPick = s.pickup_enabled !== false;
+    if (mode === 'delivery' && !canDel) mode = 'pickup';
+    if (mode === 'pickup' && !canPick) mode = 'delivery';
+
+    const t = totals();
+    const fee = mode === 'delivery' ? Number(s.delivery_fee) || 0 : 0;
+    const lines = Object.entries(cart).map(([id, q]) => ({ p: prod(id), q })).filter((l) => l.p);
+
+    if (!lines.length) { closeSheet(); return; }
+
+    sheet.dataset.view = 'form';
+    sheet.innerHTML = `
+      <div class="grab"></div>
+      <h3>Ваш заказ <button class="x" type="button" id="close" aria-label="Закрыть">${ICON.x}</button></h3>
+      <div class="lines">${lines.map((l) => `
+        <div class="line"><div class="n">${esc(l.p.name)}</div>
+          <div class="qty"><button class="minus" data-d="-1" data-id="${l.p.id}" type="button">−</button><span>${l.q}</span><button data-d="1" data-id="${l.p.id}" type="button">+</button></div>
+          <div class="p">${fmt(l.p.price * l.q)}</div></div>`).join('')}</div>
+
+      <div class="seg">
+        <button type="button" data-m="delivery" class="${mode === 'delivery' ? 'on' : ''}" ${canDel ? '' : 'disabled'}>${ICON.bike} Доставка</button>
+        <button type="button" data-m="pickup" class="${mode === 'pickup' ? 'on' : ''}" ${canPick ? '' : 'disabled'}>${ICON.shop} Самовывоз</button>
+      </div>
+
+      <form id="orderForm" novalidate autocomplete="on">
+        <input class="hp" type="text" name="website" id="fWebsite" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="f" for="fName">Ваше имя</label>
+        <input class="in" id="fName" name="name" autocomplete="name" maxlength="60" value="${esc(old.name || '')}" placeholder="Как к вам обращаться">
+        <label class="f" for="fPhone">Телефон</label>
+        <input class="in" id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="${esc(old.phone || '')}" placeholder="+7 7__ ___ __ __">
+        ${mode === 'delivery' ? `
+          <label class="f" for="fAddr">Адрес доставки</label>
+          <input class="in" id="fAddr" name="address" autocomplete="street-address" maxlength="200" value="${esc(old.address || '')}" placeholder="Улица, дом, квартира, подъезд">`
+          : `<div class="note">${ICON.pin.replace('class="i"', 'class="i" style="vertical-align:-4px"')} Заберите заказ в кафе: <b>${esc(s.address || 'адрес уточняйте по телефону')}</b>.<br>Мы позвоним, когда заказ будет готов.</div>`}
+        <label class="f" for="fComment">Комментарий (необязательно)</label>
+        <textarea class="in" id="fComment" name="comment" rows="2" maxlength="300" placeholder="Например: без лука, позвоните у двери">${esc(old.comment || '')}</textarea>
+
+        <div style="height:14px"></div>
+        <div class="totals"><span>Блюда</span><span>${fmt(t.sum)}</span></div>
+        ${mode === 'delivery' ? `<div class="totals" style="padding-top:0"><span>Доставка</span><span>${fee ? fmt(fee) : 'по тарифу'}</span></div>` : ''}
+        <div class="totals big"><span>Итого</span><span>${fmt(t.sum + fee)}</span></div>
+        <div class="err" id="err" role="alert"></div>
+        <button class="go" id="submit" type="submit">Отправить заказ</button>
+        <button class="ghost" id="back" type="button">← Вернуться к меню</button>
+      </form>`;
+
+    $('#close').onclick = closeSheet;
+    $('#back').onclick = closeSheet;
+    sheet.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => {
+      if (b.disabled) return;
+      stash(); mode = b.dataset.m; renderForm(true);
+    }));
+    $('#orderForm').onsubmit = submit;
+  }
+
+  function sessionGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function stash() {
+    try {
+      if ($('#fName')) localStorage.setItem('bd_name', $('#fName').value);
+      if ($('#fPhone')) localStorage.setItem('bd_phone', $('#fPhone').value);
+      if ($('#fAddr')) localStorage.setItem('bd_addr', $('#fAddr').value);
+    } catch (e) {}
+  }
+
+  function showErr(msg) { const e = $('#err'); e.textContent = msg; e.classList.add('show'); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+
+  async function submit(ev) {
+    ev.preventDefault();
+    if (busy) return;
+    const name = $('#fName').value.trim();
+    const phone = $('#fPhone').value.trim();
+    const address = $('#fAddr') ? $('#fAddr').value.trim() : '';
+    const comment = $('#fComment').value.trim();
+    $('#err').classList.remove('show');
+
+    if (!name) return showErr('Укажите ваше имя.');
+    if (phone.replace(/\D/g, '').length < 10) return showErr('Укажите номер телефона.');
+    if (mode === 'delivery' && address.length < 5) return showErr('Укажите адрес доставки: улица, дом, квартира.');
+
+    stash();
+    busy = true;
+    const btn = $('#submit'); btn.disabled = true; btn.textContent = 'Отправляем…';
+    try {
+      const r = await fetch('/api/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name, phone, address, comment, delivery: mode,
+          website: $('#fWebsite').value,
+          items: Object.entries(cart).map(([id, qty]) => ({ id: Number(id), qty })),
+        }),
+      });
+      let j = {};
+      try { j = await r.json(); } catch (e) {}
+      if (!r.ok || !j.ok) throw new Error(j.error || 'Не удалось отправить заказ. Попробуйте ещё раз.');
+      cart = {}; saveCart(); updateBar();
+      document.querySelectorAll('.item .ctl').forEach((c) => { const id = c.parentElement.dataset.p; c.innerHTML = controlHtml(id, 0); });
+      renderOk(j.orderId);
+    } catch (e) {
+      showErr(e.message || 'Нет связи. Проверьте интернет и попробуйте ещё раз.');
+      busy = false; btn.disabled = false; btn.textContent = 'Отправить заказ';
+      return;
+    }
+    busy = false;
+  }
+
+  function renderOk(id) {
+    const s = $('#sheet'); s.dataset.view = 'ok';
+    s.innerHTML = `<div class="grab"></div><div class="ok">
+      <div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3>Заказ успешно отправлен</h3>
+      <p>Номер вашего заказа: <b>№${esc(id)}</b></p>
+      <p>Мы скоро свяжемся с вами для подтверждения.</p>
+      <button class="go" id="done" type="button">Отлично</button></div>`;
+    $('#done').onclick = closeSheet;
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
