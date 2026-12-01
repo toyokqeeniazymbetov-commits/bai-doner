@@ -1,48 +1,88 @@
-// Доступ к Supabase. Используется ТОЛЬКО на сервере: service_role ключ
-// лежит в переменных окружения Vercel и никогда не попадает в браузер.
+
+// Доступ к Supabase только на сервере.
 
 function cfg() {
-  const url = process.env.SUPABASE_URL;
+  let url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY не заданы');
-  return { url: url.replace(/\/+$/, ''), key };
+
+  if (!url || !key) {
+    throw new Error('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY не заданы');
+  }
+
+  // Убираем лишний путь, если он случайно добавлен в настройках Vercel.
+  url = url.trim().replace(/\/+$/, '');
+  url = url.replace(/\/rest\/v1$/i, '');
+  url = url.replace(/\/storage\/v1$/i, '');
+
+  return { url, key };
 }
 
-// Старые ключи service_role — это JWT (начинаются с "eyJ"): их передаём и как apikey,
-// и как Bearer. Новые "secret"-ключи (sb_secret_...) — не JWT, им нужен только apikey.
 function authHeaders(key) {
-  const h = { apikey: key };
-  if (key.startsWith('eyJ')) h.Authorization = 'Bearer ' + key;
-  return h;
+  const headers = { apikey: key };
+  if (key.startsWith('eyJ')) {
+    headers.Authorization = 'Bearer ' + key;
+  }
+  return headers;
 }
 
 async function rest(path, { method = 'GET', body, prefer } = {}) {
   const { url, key } = cfg();
   const headers = authHeaders(key);
+
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (prefer) headers.Prefer = prefer;
-  const res = await fetch(`${url}/rest/v1/${path}`, {
+
+  const cleanPath = String(path).replace(/^\/+/, '');
+
+  const res = await fetch(`${url}/rest/v1/${cleanPath}`, {
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(10000),
   });
-  const text = await res.text();
+
+  const responseText = await res.text();
   let data = null;
-  if (text) { try { data = JSON.parse(text); } catch { data = text; } }
-  if (!res.ok) {
-    const err = new Error('DB ' + res.status + ': ' + ((data && data.message) || text));
-    err.status = res.status;
-    throw err;
+
+  if (responseText) {
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      data = responseText;
+    }
   }
+
+  if (!res.ok) {
+    throw new Error(
+      'DB ' + res.status + ': ' +
+      ((data && data.message) || responseText)
+    );
+  }
+
   return data;
 }
 
 const select = (path) => rest(path);
-const insert = (table, row) => rest(table, { method: 'POST', body: row, prefer: 'return=representation' });
+
+const insert = (table, row) =>
+  rest(table, {
+    method: 'POST',
+    body: row,
+    prefer: 'return=representation',
+  });
+
 const update = (pathWithFilter, patch) =>
-  rest(pathWithFilter, { method: 'PATCH', body: patch, prefer: 'return=representation' });
-const remove = (pathWithFilter) => rest(pathWithFilter, { method: 'DELETE', prefer: 'return=minimal' });
+  rest(pathWithFilter, {
+    method: 'PATCH',
+    body: patch,
+    prefer: 'return=representation',
+  });
+
+const remove = (pathWithFilter) =>
+  rest(pathWithFilter, {
+    method: 'DELETE',
+    prefer: 'return=minimal',
+  });
 
 const PHOTO_BUCKET = 'photos';
 
@@ -52,18 +92,33 @@ function photoPrefix() {
 
 async function uploadPhoto(buffer, contentType, fileName) {
   const { url, key } = cfg();
-  const res = await fetch(`${url}/storage/v1/object/${PHOTO_BUCKET}/${fileName}`, {
-    method: 'POST',
-    headers: {
-      ...authHeaders(key),
-      'Content-Type': contentType,
-      'x-upsert': 'true',
-    },
-    body: buffer,
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!res.ok) throw new Error('Storage ' + res.status + ': ' + (await res.text()));
+
+  const res = await fetch(
+    `${url}/storage/v1/object/${PHOTO_BUCKET}/${fileName}`,
+    {
+      method: 'POST',
+      headers: {
+        ...authHeaders(key),
+        'Content-Type': contentType,
+        'x-upsert': 'true',
+      },
+      body: buffer,
+      signal: AbortSignal.timeout(20000),
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error('Storage ' + res.status + ': ' + await res.text());
+  }
+
   return photoPrefix() + fileName;
 }
 
-module.exports = { select, insert, update, remove, uploadPhoto, photoPrefix };
+module.exports = {
+  select,
+  insert,
+  update,
+  remove,
+  uploadPhoto,
+  photoPrefix,
+};
